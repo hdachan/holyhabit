@@ -336,10 +336,16 @@ export default function CompanyLedger({
   };
 
   // ---- 자동 저장 (개인 가계부와 같은 방식) ----
+  // 저장은 한 번에 하나씩 차례로: 앞 저장이 끝난 뒤 최신 버전으로 보내야 같은 화면끼리 겹쳤다고 잘못 멈추지 않는다.
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     itemsRef.current = items;
     if (!dirty.current || conflicted.current) return;
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
+      saveQueue.current = saveQueue.current.then(saveItems);
+    }, SAVE_DELAY_MS);
+    async function saveItems() {
+      if (!dirty.current || conflicted.current) return;
       dirty.current = false;
       setSaveState("saving");
       try {
@@ -358,7 +364,7 @@ export default function CompanyLedger({
         setSaveState("error");
         setSaveError(err instanceof Error ? err.message : "저장하지 못했어요.");
       }
-    }, SAVE_DELAY_MS);
+    }
     return () => clearTimeout(timer);
   }, [items]);
 

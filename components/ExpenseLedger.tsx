@@ -235,10 +235,17 @@ export default function ExpenseLedger({
   const dataRef = useRef(data);
   const versions = useRef<Record<string, string>>(initialVersions);
   const conflicted = useRef(false);
+  // 저장은 한 번에 하나씩 차례로. 앞 저장이 끝나기 전에 다음 저장이 옛 버전으로 나가면
+  // 같은 화면끼리 "다른 기기에서 바뀌었어요"로 잘못 멈추기 때문에, 앞 저장이 끝난 뒤 최신 버전으로 보낸다.
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     dataRef.current = data;
     if (dirty.current.size === 0 || conflicted.current) return;
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
+      saveQueue.current = saveQueue.current.then(saveDirty);
+    }, SAVE_DELAY_MS);
+    async function saveDirty() {
+      if (dirty.current.size === 0 || conflicted.current) return;
       const months = [...dirty.current];
       dirty.current.clear();
       setSaveState("saving");
@@ -260,7 +267,7 @@ export default function ExpenseLedger({
         setSaveState("error");
         setSaveError(err instanceof Error ? err.message : "저장하지 못했어요.");
       }
-    }, SAVE_DELAY_MS);
+    }
     return () => clearTimeout(timer);
   }, [data]);
 
