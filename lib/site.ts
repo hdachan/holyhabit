@@ -69,8 +69,8 @@ export const BUSINESS_OWNER = "황대찬";
 // 검색엔진용 주소 정보(JSON-LD)는 나눠서 쓰고, 화면에는 이어 붙여서 보여준다.
 export const BUSINESS_ADDRESS = {
   region: "서울특별시",
-  locality: "성북구",
-  street: "돌곶이로28길 48",
+  locality: "마포구",
+  street: "성암로3가길 7",
 };
 export const BUSINESS_ADDRESS_TEXT = `${BUSINESS_ADDRESS.region} ${BUSINESS_ADDRESS.locality} ${BUSINESS_ADDRESS.street}`;
 
